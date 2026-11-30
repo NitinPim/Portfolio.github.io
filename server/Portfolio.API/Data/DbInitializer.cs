@@ -35,34 +35,34 @@ public static class DbInitializer
                 new Experience
                 {
                     Role = "Junior Software Developer",
-                    Company = "ThinkerSteps Technologies Pvt. Ltd. • Full-time",
+                    Company = "ThinkerSteps Technologies Pvt. Ltd.",
                     Location = "Nagpur, Maharashtra, India • On-site",
                     Period = "Jul 2026 - Present",
-                    Description = "Developing and maintaining scalable enterprise solutions using ASP.NET Core, C#, and SQL Server. Designing RESTful Web APIs, optimizing database operations with Entity Framework Core, and building responsive client modules.",
-                    Highlights = "Building robust REST APIs with ASP.NET Core and Entity Framework Core|Optimizing Microsoft SQL Server relational schema, stored procedures, and queries|Integrating clean software design principles and OOP paradigms into enterprise applications",
-                    TechStack = "C#, ASP.NET Core, SQL Server, Entity Framework Core, REST APIs, Git, GitHub",
+                    Description = "Developing and scaling enterprise Jewelry Management & ERP Systems with ASP.NET Core, C#, and SQL Server. Engineering multi-branch retail inventory, automated billing, and third-party e-commerce API integrations with Shopify, WooCommerce, and OLocker.",
+                    Highlights = "Developing enterprise Jewelry Management & ERP Systems using ASP.NET Core and C#|Integrating third-party e-commerce APIs including Shopify, WooCommerce, and OLocker for catalog and order sync|Optimizing SQL Server stored procedures for live metal rate fluctuations, stock auditing, and EF Core mappings|Configuring and managing IIS Server deployments",
+                    TechStack = "C#, ASP.NET Core, SQL Server, Entity Framework Core, REST APIs, Shopify API, WooCommerce, OLocker, Git, IIS Server",
                     Order = 1
                 },
                 new Experience
                 {
-                    Role = "Trainee (Apprenticeship)",
-                    Company = "TheThiinker",
+                    Role = "Software Developer - Trainee",
+                    Company = "The Thiinker",
                     Location = "Nagpur, Maharashtra, India • On-site",
-                    Period = "Jul 2025 - Jun 2026 (1 yr)",
+                    Period = "Jul 2025 - Jun 2026",
                     Description = "Worked on full-stack .NET web applications, database schema designs, and frontend integration using modern web standards and object-oriented programming.",
                     Highlights = "Engineered core backend modules using .NET Framework and ASP.NET Core|Implemented database migrations and relationship mappings with Entity Framework|Developed dynamic web UI interfaces using JavaScript, CSS3, and Bootstrap",
-                    TechStack = "ASP.NET, .NET Core, SQL Server, Entity Framework, JavaScript, HTML5/CSS3, Bootstrap",
+                    TechStack = "ASP.NET, .NET Core, SQL Server, Entity Framework, JavaScript, HTML5/CSS3, Bootstrap, IIS",
                     Order = 2
                 },
                 new Experience
                 {
-                    Role = "Dotnet Developer (Internship)",
-                    Company = "TheThiinker",
-                    Location = "Nagpur, Maharashtra, India • On-site",
-                    Period = "Jan 2025 - Jun 2025 (6 mos)",
-                    Description = "Hands-on development of .NET components, REST API endpoints, control systems logic, and database queries in an agile collaborative team.",
-                    Highlights = "Developed scalable REST API endpoints and data access layers with Entity Framework|Implemented OOP design patterns and clean code standards|Utilized Git and GitHub for team version control and sprint task tracking",
-                    TechStack = "C#, .NET, Microsoft SQL Server, REST APIs, Software Design, OOP, Git",
+                    Role = ".NET Developer Intern",
+                    Company = "Hesten Solution Pvt. Ltd.",
+                    Location = "Nagpur, Maharashtra, India",
+                    Period = "Apr 2024 - Oct 2024",
+                    Description = "Engineered robust backend and frontend web modules with C#, ASP.NET Core, ASP.NET MVC, and Microsoft SQL Server.",
+                    Highlights = "Built RESTful APIs with ASP.NET Core, reducing query execution time by 40% via SQL Server stored procedures|Engineered Product Review System with C#, ASP.NET MVC, SQL, and jQuery|Developed responsive product UI using HTML, CSS, and Bootstrap",
+                    TechStack = "C#, ASP.NET Core, ASP.NET MVC, Microsoft SQL Server, Stored Procedures, Entity Framework, jQuery, Bootstrap",
                     Order = 3
                 }
             };
@@ -75,32 +75,32 @@ public static class DbInitializer
             {
                 new Education
                 {
-                    Institution = "Rashtrasant Tukadoji Maharaj Nagpur University (RTMNU)",
-                    Degree = "Bachelor of Technology - BTech",
-                    FieldOfStudy = "Electronic and Telecommunication",
-                    Period = "Sep 2021 - Sep 2024",
+                    Institution = "Priyadarshini College of Engineering, RTMNU Nagpur",
+                    Degree = "Bachelor of Technology (B.Tech)",
+                    FieldOfStudy = "Electronics and Telecommunication Engineering",
+                    Period = "Jul 2021 - Jun 2024",
                     Grade = "Grade: A",
-                    Skills = "Software Engineering, Control Systems, Relational Databases, Algorithms",
+                    Skills = "C#, ASP.NET Core, Relational Databases, Algorithms, Software Engineering",
                     Order = 1
                 },
                 new Education
                 {
-                    Institution = "Priyadarshini College of Engineering Nagpur",
-                    Degree = "B.Tech Engineering Coursework",
+                    Institution = "NIT Polytechnic, Nagpur",
+                    Degree = "Polytechnic Diploma",
                     FieldOfStudy = "Electronics and Telecommunication Engineering",
-                    Period = "Dec 2021 - May 2024",
-                    Grade = "Engineering Graduate",
-                    Skills = "HTML, Cascading Style Sheets (CSS), C#, ASP.NET",
+                    Period = "Jul 2019 - May 2021",
+                    Grade = "Grade: A+",
+                    Skills = "Programming Fundamentals, Electronics, Web Development",
                     Order = 2
                 },
                 new Education
                 {
-                    Institution = "NIT Polytechnic Nagpur",
-                    Degree = "Diploma of Education",
-                    FieldOfStudy = "Electronics and Telecommunication",
-                    Period = "Jun 2019 - Aug 2021",
-                    Grade = "Grade: A+",
-                    Skills = "HTML, CSS, Programming Fundamentals, Electronics",
+                    Institution = "Balaji Junior College, Butibori, Nagpur",
+                    Degree = "Higher Secondary Certificate (HSC - 12th)",
+                    FieldOfStudy = "Science & Mathematics",
+                    Period = "Jun 2017 - May 2019",
+                    Grade = "Completed",
+                    Skills = "Mathematics, Physics, Chemistry, Computer Science",
                     Order = 3
                 }
             };

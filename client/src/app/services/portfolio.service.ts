@@ -131,20 +131,20 @@ export class PortfolioService {
         company: 'ThinkerSteps Technologies Pvt. Ltd.',
         location: 'Nagpur, Maharashtra, India • On-site',
         period: 'Jul 2026 - Present',
-        description: 'Developing and maintaining scalable enterprise solutions with ASP.NET Core, C#, and SQL Server. Designing RESTful Web APIs, optimizing database operations with Entity Framework Core, and building responsive client modules.',
-        highlights: 'Building robust REST APIs with ASP.NET Core and Entity Framework Core|Optimizing Microsoft SQL Server relational schema, stored procedures, and queries|Integrating clean software design principles and OOP paradigms into enterprise applications',
-        techStack: 'C#, ASP.NET Core, SQL Server, Entity Framework Core, REST APIs, Git, GitHub',
+        description: 'Developing and scaling enterprise Jewelry Management & ERP Systems with ASP.NET Core, C#, and SQL Server. Engineering multi-branch retail inventory, automated billing, and third-party e-commerce API integrations with Shopify, WooCommerce, and OLocker.',
+        highlights: 'Developing enterprise Jewelry Management & ERP Systems using ASP.NET Core and C#|Integrating third-party e-commerce APIs including Shopify, WooCommerce, and OLocker for catalog and order sync|Optimizing SQL Server stored procedures for live metal rate fluctuations, stock auditing, and EF Core mappings|Configuring and managing IIS Server deployments',
+        techStack: 'C#, ASP.NET Core, SQL Server, Entity Framework Core, REST APIs, Shopify API, WooCommerce, OLocker, Git, IIS Server',
         order: 2
       },
       {
         id: 3,
-        role: 'Trainee (Apprenticeship)',
-        company: 'TheThiinker',
+        role: 'Software Developer - Trainee',
+        company: 'The Thiinker',
         location: 'Nagpur, Maharashtra, India • On-site',
         period: 'Jul 2025 - Jun 2026 (1 yr)',
         description: 'Worked on full-stack .NET web applications, database schema designs, and frontend integration using modern web standards and object-oriented programming.',
         highlights: 'Engineered core backend modules using .NET Framework and ASP.NET Core|Implemented database migrations and relationship mappings with Entity Framework|Developed dynamic web UI interfaces using JavaScript, CSS3, and Bootstrap',
-        techStack: 'ASP.NET, .NET Core, SQL Server, Entity Framework, JavaScript, HTML5/CSS3, Bootstrap',
+        techStack: 'ASP.NET, .NET Core, SQL Server, Entity Framework, JavaScript, HTML5/CSS3, Bootstrap, IIS',
         order: 3
       }
     ],
@@ -171,7 +171,7 @@ export class PortfolioService {
       },
       {
         id: 3,
-        institution: 'Balaji Junior College, Nagpur',
+        institution: 'Balaji Junior College, Butibori, Nagpur',
         degree: 'Higher Secondary Certificate (HSC)',
         fieldOfStudy: 'Science & Mathematics',
         period: 'Jun 2017 - May 2019',

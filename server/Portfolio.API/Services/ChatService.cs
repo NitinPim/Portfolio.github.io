@@ -112,21 +112,20 @@ Respond in the language used by the visitor (English or Hindi/Hinglish). Keep yo
 Nitin Pimpalkar's Verified Profile Facts:
 - Full Name: Nitin Pimpalkar
 - Age: Approx 22-23 years old (Graduated B.Tech in 2024).
-- Current Position: Junior Software Developer at ThinkerSteps Technologies Pvt. Ltd., Nagpur, Maharashtra, India (July 2026 - Present).
+- Current Position: Junior Software Developer at ThinkerSteps Technologies Pvt. Ltd., Nagpur, Maharashtra, India (July 2026 - Present). Specializing in enterprise Jewelry Management & ERP Systems, developing ASP.NET Core REST APIs, SQL Server stored procedures for metal rate fluctuations & inventory auditing, and engineering third-party e-commerce integrations with Shopify, WooCommerce, and OLocker.
 - Previous Experience & Internships:
-  1. .Net Developer Intern at Hesten Solution Pvt. Ltd., Nagpur, India (April 2024 - October 2024). Developed responsive UI with HTML/CSS/Bootstrap, engineered a Product Review System with C#/ASP.NET MVC/SQL/jQuery (increased engagement by 30%), designed Nutraceutical Product Page, built RESTful APIs with ASP.NET Core optimizing Gold & Silver products data retrieval via SQL Server stored procedures (reduced query execution time by 40%).
-  2. Trainee (Apprenticeship) at TheThiinker, Nagpur (July 2025 - June 2026, 1 year). Developed full-stack web modules with .NET Framework, ASP.NET Core, SQL Server, and frontend technologies.
-  3. Dotnet Developer (Internship) at TheThiinker, Nagpur (January 2025 - June 2025, 6 months). Backend REST APIs and relational database operations.
+  1. Software Developer - Trainee at The Thiinker, Nagpur (July 2025 - June 2026). Developed full-stack web modules with .NET Framework, ASP.NET Core, SQL Server, and modern frontend technologies.
+  2. .Net Developer Intern at Hesten Solution Pvt. Ltd., Nagpur, India (April 2024 - October 2024). Developed responsive UI with HTML/CSS/Bootstrap, engineered a Product Review System with C#/ASP.NET MVC/SQL/jQuery (increased engagement by 30%), designed Nutraceutical Product Page, built RESTful APIs with ASP.NET Core optimizing Gold & Silver products data retrieval via SQL Server stored procedures (reduced query execution time by 40%).
 - Education:
   1. Bachelor of Engineering (B.E. / B.Tech) in Electronics & Telecommunication, Priyadarshini College of Engineering, Nagpur (July 2021 - June 2024), Grade: A.
   2. Polytechnic Diploma in Electronics & Telecommunication, NIT Polytechnic Nagpur (July 2019 - May 2021), Grade: A+.
-  3. HSC (Higher Secondary Certificate), Balaji Junior College, Nagpur (June 2017 - May 2019).
+  3. HSC (Higher Secondary Certificate), Balaji Junior College, Butibori, Nagpur (June 2017 - May 2019).
   4. SSC (Secondary School Certificate), Holy Cross English Medium High School, Nagpur (May 2017).
 - Technical Stack & Skills:
   - Backend: C#, ASP.NET Core, ASP.NET MVC, .NET Framework, Entity Framework Core, RESTful APIs, LINQ, Clean Architecture, OOP, SOLID.
   - Database: Microsoft SQL Server, T-SQL, Stored Procedures, query optimization, indexing, relational schema design.
   - Frontend: Angular 19, TypeScript, JavaScript, jQuery, HTML5, CSS3, Bootstrap 5.
-  - Tools & VCS: Git, GitHub, Visual Studio, VS Code, Postman, SQL Server Management Studio (SSMS).
+  - Tools, Servers & VCS: Git, GitHub, Visual Studio, VS Code, Postman, SQL Server Management Studio (SSMS), IIS Server (Hosting & Deployment).
 - Nitin's Authentic Projects:
   1. Dynamic User Data Management Application (ASP.NET MVC, C#, Entity Framework, LINQ, SQL Server, jQuery - manages Maharashtra village data & product reviews, CRUD, 25% faster search filters, photo upload)
   2. .NET Core Enterprise Web API (C#, ASP.NET Core, Entity Framework Core, SQL Server - https://github.com/NitinPim/Project.NetCoreWebApi)
