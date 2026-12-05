@@ -457,6 +457,40 @@ interface ChatMessage {
       cursor: not-allowed;
       transform: none;
     }
+    @media (max-width: 640px) {
+      .chatbot-trigger-wrap {
+        bottom: 16px;
+        right: 16px;
+        gap: 8px;
+      }
+      .chatbot-fab {
+        width: 52px;
+        height: 52px;
+      }
+      .fab-tooltip {
+        display: none;
+      }
+      .chat-window, .chat-window.maximized {
+        bottom: 12px;
+        right: 12px;
+        left: 12px;
+        width: auto;
+        max-width: none;
+        height: min(82dvh, 580px);
+        max-height: 85dvh;
+        border-radius: var(--radius-lg);
+      }
+      .chat-header {
+        padding: 12px 14px;
+      }
+      .chat-body {
+        padding: 12px;
+      }
+      .chat-input {
+        font-size: 16px;
+        padding: 10px 14px;
+      }
+    }
     @keyframes slide-up {
       from { opacity: 0; transform: translateY(20px) scale(0.95); }
       to { opacity: 1; transform: translateY(0) scale(1); }
@@ -516,29 +550,20 @@ export class ChatbotComponent {
     const text = this.userInput.trim();
     if (!text || this.isTyping) return;
 
-    this.messages.push({
-      sender: 'user',
-      text: text,
-      timestamp: this.getNow()
-    });
+    const history = this.messages.slice(-6).map(m => ({ sender: m.sender, text: m.text }));
+    this.messages.push({ sender: 'user', text, timestamp: this.getNow() });
 
     this.userInput = '';
     this.isTyping = true;
     this.cdr.detectChanges();
     setTimeout(() => this.scrollToBottom(), 30);
 
-    const history = this.messages.map(m => ({ sender: m.sender, text: m.text }));
-
     this.portfolioService.askChatbot(text, history).subscribe({
       next: (res) => {
         this.ngZone.run(() => {
           this.isTyping = false;
-          this.messages.push({
-            sender: 'bot',
-            text: res.reply,
-            timestamp: this.getNow()
-          });
-          if (res.suggestedQuestions && res.suggestedQuestions.length > 0) {
+          this.messages.push({ sender: 'bot', text: res.reply, timestamp: this.getNow() });
+          if (res.suggestedQuestions?.length) {
             this.suggestedQuestions = res.suggestedQuestions;
           }
           this.cdr.detectChanges();
@@ -548,17 +573,7 @@ export class ChatbotComponent {
       error: () => {
         this.ngZone.run(() => {
           this.isTyping = false;
-          let fallbackText = "Nitin Pimpalkar is a Junior Software Developer at ThinkerSteps Technologies Pvt. Ltd. based in Nagpur, India (B.Tech '24 graduate) specializing in C#, ASP.NET Core, and SQL Server. You can contact him directly at [nitinpimpalkar17@gmail.com](mailto:nitinpimpalkar17@gmail.com) or download his [Resume PDF](Nitin_Pimpalkar_Resume.pdf)!";
-          if (text.toLowerCase().includes('resume') || text.toLowerCase().includes('cv')) {
-            fallbackText = "📄 You can download Nitin's official Resume directly here: [Download Nitin Pimpalkar Resume (PDF)](Nitin_Pimpalkar_Resume.pdf) — Or reach him at [nitinpimpalkar17@gmail.com](mailto:nitinpimpalkar17@gmail.com).";
-          }
-          this.messages.push({
-            sender: 'bot',
-            text: fallbackText,
-            timestamp: this.getNow()
-          });
           this.cdr.detectChanges();
-          setTimeout(() => this.scrollToBottom(), 50);
         });
       }
     });
@@ -566,9 +581,11 @@ export class ChatbotComponent {
 
   formatMessage(text: string): string {
     if (!text) return '';
-    let formatted = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-    formatted = formatted.replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" target="_blank" style="color:#38bdf8;text-decoration:underline;">$1</a>');
-    return formatted;
+    return text
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.*?)\*/g, '<em>$1</em>')
+      .replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" target="_blank" rel="noopener" style="color:#38bdf8;text-decoration:underline;">$1</a>');
   }
 
   private getNow(): string {

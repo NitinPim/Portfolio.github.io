@@ -53,6 +53,7 @@
 html {
   scroll-behavior: smooth;
   color-scheme: dark;
+  overflow-x: hidden;
 }
 
 body {
@@ -278,4 +279,16 @@ button, input, textarea, select {
   font-size: 1.05rem;
   max-width: 620px;
   margin: 0 auto;
+}
+
+@media (max-width: 960px) {
+  .container { padding: 0 20px; }
+  .section-header { margin-bottom: 42px; }
+}
+
+@media (max-width: 640px) {
+  .container { padding: 0 16px; }
+  .section-header { margin-bottom: 32px; }
+  .section-title { font-size: clamp(1.65rem, 6.5vw, 2.2rem); }
+  .section-subtitle { font-size: 0.94rem; }
 }

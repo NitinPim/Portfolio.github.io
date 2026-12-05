@@ -65,7 +65,7 @@ import { CommonModule } from '@angular/common';
 
         <div class="footer-bottom">
           <div class="copyright-text">
-            © 2026 <strong class="user-highlight">Nitin Pimpalkar</strong>. All Rights Reserved. 
+            © {{ currentYear }} <strong class="user-highlight">Nitin Pimpalkar</strong>. All Rights Reserved. 
             Designed and engineered from scratch.
           </div>
 
@@ -244,11 +244,18 @@ import { CommonModule } from '@angular/common';
     @media (max-width: 860px) {
       .footer-top {
         grid-template-columns: 1fr;
+        gap: 32px;
       }
+    }
+    @media (max-width: 640px) {
+      .footer-wrapper { padding: 48px 0 28px; }
+      .footer-bottom { flex-direction: column; text-align: center; }
     }
   `]
 })
 export class FooterComponent {
+  readonly currentYear = new Date().getFullYear();
+
   scrollToTop(): void {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }

@@ -236,12 +236,20 @@ import { CommonModule } from '@angular/common';
       color: var(--accent-indigo);
       font-weight: 600;
     }
-    @media (max-width: 860px) {
+    @media (max-width: 980px) {
       .desktop-nav {
         display: none;
       }
       .mobile-toggle {
         display: block;
+      }
+    }
+    @media (max-width: 480px) {
+      .navbar-container {
+        padding: 0 16px;
+      }
+      .logo-badge {
+        display: none;
       }
     }
   `]

@@ -173,6 +173,7 @@ import { CommonModule } from '@angular/common';
       padding: 32px;
       position: relative;
       overflow: hidden;
+      min-width: 0;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -369,9 +370,16 @@ import { CommonModule } from '@angular/common';
       gap: 8px;
     }
     @media (max-width: 960px) {
+      .about-section { padding: 72px 0; }
       .bento-hero, .bento-skills, .bento-geo, .bento-connect {
         grid-column: span 12;
       }
+    }
+    @media (max-width: 640px) {
+      .about-section { padding: 56px 0; }
+      .bento-grid { gap: 16px; }
+      .bento-card { padding: 20px; }
+      .bento-title { font-size: 1.2rem; }
     }
   `]
 })

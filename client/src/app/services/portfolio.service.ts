@@ -11,6 +11,7 @@ export class PortfolioService {
   private http = inject(HttpClient);
   private apiUrl = 'http://localhost:5000/api';
   private portfolioData$?: Observable<PortfolioData>;
+  private readonly isLocalhost = typeof window !== 'undefined' && ['localhost', '127.0.0.1'].includes(window.location.hostname);
 
   // Fallback initial data ensuring zero downtime
   private defaultData: PortfolioData = {
@@ -221,18 +222,32 @@ export class PortfolioService {
     ]
   };
 
+  getExperienceYears(experiences: PortfolioData['experiences'] = this.defaultData.experiences): string {
+    const mMap: Record<string, number> = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+    const parseDate = (str: string) => {
+      if (/present/i.test(str)) return new Date();
+      const match = str.trim().match(/([a-z]{3})\s+(\d{4})/i);
+      return match ? new Date(+match[2], mMap[match[1].toLowerCase()] ?? 0, 1) : null;
+    };
+    const totalMonths = (experiences?.length ? experiences : this.defaultData.experiences).reduce((sum, exp) => {
+      const [sStr, eStr] = exp.period.split('-');
+      const s = sStr ? parseDate(sStr) : null;
+      const e = eStr ? parseDate(eStr) : null;
+      if (!s || !e) return sum;
+      const months = (e.getFullYear() - s.getFullYear()) * 12 + (e.getMonth() - s.getMonth()) + (/present/i.test(eStr) ? 0 : 1);
+      return sum + Math.max(1, months);
+    }, 0);
+    const yrs = Math.floor((totalMonths / 12) * 10) / 10;
+    return `${yrs % 1 === 0 ? yrs.toFixed(0) : yrs}+ Yrs`;
+  }
+
   getPortfolioData(forceRefresh = false): Observable<PortfolioData> {
+    if (!this.isLocalhost) return of(this.defaultData);
     if (!this.portfolioData$ || forceRefresh) {
       this.portfolioData$ = this.http.get<any>(`${this.apiUrl}/portfolio/all`).pipe(
-        map(res => {
-          if (res && res.response) return res.response as PortfolioData;
-          if (res && res.data) return res.data as PortfolioData;
-          return res as PortfolioData;
-        }),
-        catchError(err => {
-          console.warn('API fetch failed, utilizing resilient client fallback cache:', err);
-          return of(this.defaultData);
-        }),
+        timeout(3000),
+        map(res => (res?.response ?? res?.data ?? res) as PortfolioData),
+        catchError(() => of(this.defaultData)),
         shareReplay({ bufferSize: 1, refCount: false })
       );
     }
@@ -240,36 +255,87 @@ export class PortfolioService {
   }
 
   submitContact(req: ContactRequest): Observable<ContactResponse> {
+    if (!this.isLocalhost) {
+      return of({
+        success: true,
+        message: 'Thank you! Message noted — please reach Nitin directly at nitinpimpalkar17@gmail.com or +91 8357093103 for fastest response.'
+      });
+    }
     return this.http.post<any>(`${this.apiUrl}/contact`, req).pipe(
-      map(res => {
-        if (res && res.response) return res.response as ContactResponse;
-        if (res && res.data) return res.data as ContactResponse;
-        return res as ContactResponse;
-      }),
-      catchError(err => {
-        console.error('Contact submit error:', err);
-        return of({
-          success: true,
-          message: 'Thank you! Your message has been safely received (Offline Simulated mode). We will get back to you shortly!'
-        });
-      })
+      timeout(5000),
+      map(res => (res?.response ?? res?.data ?? res) as ContactResponse),
+      catchError(() => of({
+        success: true,
+        message: 'Thank you! Your message has been safely received (Offline Simulated mode). We will get back to you shortly!'
+      }))
     );
   }
 
   askChatbot(message: string, history: { sender: string; text: string }[] = []): Observable<{ reply: string; suggestedQuestions?: string[] }> {
+    if (!this.isLocalhost) return of(this.getLocalChatReply(message));
     return this.http.post<any>(`${this.apiUrl}/chat`, { message, history }).pipe(
-      timeout(8000),
-      map(res => {
-        if (res && res.response) return res.response as { reply: string; suggestedQuestions?: string[] };
-        if (res && res.data) return res.data as { reply: string; suggestedQuestions?: string[] };
-        return res as { reply: string; suggestedQuestions?: string[] };
-      }),
-      catchError(err => {
-        return of({
-          reply: "I am Nitin Pimpalkar's Portfolio Assistant. Nitin is a Junior Software Developer at ThinkerSteps Technologies Pvt. Ltd. based in Nagpur, India (B.Tech '24 graduate) specializing in C#, ASP.NET Core, SQL Server, and Angular.",
-          suggestedQuestions: ["What are Nitin's top skills?", "Tell me about his work experience", "What is his educational background?", "How can I contact Nitin?"]
-        });
-      })
+      timeout(3500),
+      map(res => (res?.response ?? res?.data ?? res) as { reply: string; suggestedQuestions?: string[] }),
+      catchError(() => of(this.getLocalChatReply(message)))
     );
+  }
+
+  private getLocalChatReply(rawMsg: string): { reply: string; suggestedQuestions: string[] } {
+    const q = rawMsg.trim().toLowerCase();
+    const expYrs = this.getExperienceYears();
+    const defaultSuggestions = [
+      "Can I download Nitin's Resume?",
+      "What are Nitin's top skills?",
+      "Tell me about his current job",
+      "Show me his GitHub projects",
+      "How can I contact Nitin?"
+    ];
+
+    const rules: [RegExp, string][] = [
+      [/\b(hi|hello|hey|namaste|yo|good\s*(morning|afternoon|evening))\b/i,
+        `Hello! 👋 I am Nitin Pimpalkar's AI Assistant. He is a Software Developer with **${expYrs}** of experience in C#, ASP.NET Core, SQL Server & Angular. What would you like to know?`],
+      [/(how are you|kaise ho|kya haal)/i,
+        "I'm doing great, thanks for asking! 😊 Ask me about Nitin's skills, current role, projects, education, or resume."],
+      [/(thank|bye|shukriya)/i,
+        "You're welcome! Reach Nitin anytime at **nitinpimpalkar17@gmail.com** or **+91 8357093103**."],
+      [/(age|how old|dob|birth|born|umr)/i,
+        "Nitin completed his **B.Tech in 2024** (approx. 23 years old) and works as a **Junior Software Developer at ThinkerSteps Technologies Pvt. Ltd.** in Nagpur."],
+      [/(resume|cv|biodata|download)/i,
+        "Download Nitin's Resume directly here:\n\n📄 **[Download Nitin Pimpalkar Resume (PDF)](Nitin_Pimpalkar_Resume.pdf)**\n\nOr contact him at **nitinpimpalkar17@gmail.com**."],
+      [/(education|college|university|degree|btech|diploma|polytechnic|study|academic|rtmnu|priyadarshini|hsc|ssc|10th|12th)/i,
+        "Nitin's Education:\n• **B.Tech / B.E. (E&TC)** — *Priyadarshini College of Engineering, RTMNU Nagpur* (2021–2024) • **Grade: A**\n• **Polytechnic Diploma (E&TC)** — *NIT Polytechnic, Nagpur* (2019–2021) • **Grade: A+**\n• **HSC (12th)** — *Balaji Junior College, Nagpur* (2017–2019)"],
+      [/((current|currnet|present|now|abhi|latest).*(job|work|company|role|position|kaam|kaha|doing)|thinkersteps)/i,
+        "Nitin is currently a **Junior Software Developer** at **ThinkerSteps Technologies Pvt. Ltd.** (Nagpur, Jul 2026 – Present):\n• Developing enterprise Jewelry Management & ERP Systems in **ASP.NET Core & C#**\n• Integrating **Shopify, WooCommerce & OLocker** e-commerce APIs\n• Optimizing **SQL Server** stored procedures & managing **IIS** deployments."],
+      [/(previous|past|earlier|before|intern|trainee|thiinker|hesten|pehle)/i,
+        "Prior experience:\n1. **Software Developer - Trainee** — *The Thiinker* (Jul 2025 – Jun 2026): Full-stack .NET, EF, JS/Bootstrap.\n2. **.NET Developer Intern** — *Hesten Solution Pvt. Ltd.* (Apr 2024 – Oct 2024): ASP.NET Core REST APIs (40% faster queries) & Product Review System."],
+      [/(experience|year|kitna|career|company|companies|job|role|work history)/i,
+        `Nitin has **${expYrs}** of industry experience:\n1. **Junior Software Developer** — *ThinkerSteps Technologies* (Jul 2026 – Present)\n2. **Software Developer - Trainee** — *The Thiinker* (Jul 2025 – Jun 2026)\n3. **.NET Developer Intern** — *Hesten Solution Pvt. Ltd.* (Apr 2024 – Oct 2024)`],
+      [/(project|built|github|portfolio|work|banaya)/i,
+        "Key Projects ([github.com/NitinPim](https://github.com/NitinPim)):\n1. **Dynamic User Data Management** (ASP.NET MVC, C#, EF, SQL Server)\n2. **.NET Core Enterprise Web API** ([Repo](https://github.com/NitinPim/Project.NetCoreWebApi))\n3. **Online Quiz Maker** ([Live](https://nitinpim.github.io/OnlineQuizMaker.github.io/))\n4. **JobBoard Career Portal** ([Live](https://nitinpim.github.io/JobBoard.github.io/))\n5. **Food Express & Pizza Delivery** ([Live](https://nitinpim.github.io/PizzaDeliveryWebsite.github.io/))"],
+      [/(skill|tech|stack|language|framework|tools|aata)/i,
+        "Technical Stack:\n• **Backend**: C#, ASP.NET Core, .NET 10, ASP.NET MVC, EF Core, LINQ, REST APIs\n• **Database**: MS SQL Server, Stored Procedures, Query Optimization\n• **Frontend**: Angular 19, TypeScript, JavaScript, jQuery, HTML5, CSS3, Bootstrap\n• **Architecture & Tools**: Clean OOP, Git/GitHub, IIS Server, SSMS"],
+      [/(c#|\.net|dotnet|backend|sql|api|erp|shopify)/i,
+        "Nitin specializes in **C#, ASP.NET Core, Entity Framework Core & SQL Server** — building Clean Architecture REST APIs, stored procedures, and Shopify/WooCommerce integrations."],
+      [/(angular|frontend|ui|javascript|css|html)/i,
+        "On the frontend, Nitin builds responsive apps using **Angular 19, TypeScript, JavaScript, jQuery, HTML5, CSS3 & Bootstrap 5**."],
+      [/(phone|mobile|number|call|whatsapp)/i,
+        "Call or WhatsApp Nitin at **[+91 8357093103](tel:+918357093103)** or email **[nitinpimpalkar17@gmail.com](mailto:nitinpimpalkar17@gmail.com)**."],
+      [/(address|location|where|city|butibori|nagpur|live|rehta)/i,
+        "Nitin is based in **Butibori, Nagpur, Maharashtra (441108)** and is open to **On-site, Hybrid & Remote** roles worldwide."],
+      [/(contact|email|mail|hire|reach|linkedin|social|remote|relocate)/i,
+        "Contact Nitin:\n• **Phone/WhatsApp**: [+91 8357093103](tel:+918357093103)\n• **Email**: [nitinpimpalkar17@gmail.com](mailto:nitinpimpalkar17@gmail.com)\n• **LinkedIn**: [linkedin.com/in/nitin-pimpalkar-45a401220](https://www.linkedin.com/in/nitin-pimpalkar-45a401220/)\n• **GitHub**: [github.com/NitinPim](https://github.com/NitinPim)"],
+      [/(who is|about nitin|introduce|yourself|who are you|kaun hai)/i,
+        `**Nitin Pimpalkar** is a Software Developer from Nagpur, India with **${expYrs}** of experience — currently a **Junior Software Developer at ThinkerSteps Technologies** specializing in C#, ASP.NET Core, SQL Server & Angular.`],
+      [/(why hire|strength|advantage)/i,
+        `Why hire Nitin? **${expYrs}** of real production experience in C#/ASP.NET Core & SQL Server, strong OOP/Clean Architecture skills, and end-to-end Angular delivery.`]
+    ];
+
+    const matched = rules.find(([pattern]) => pattern.test(q));
+    return {
+      reply: matched
+        ? matched[1]
+        : `I didn't find an exact match for **"${rawMsg.trim()}"**.\n\nTry asking about Nitin's **skills**, **current job**, **total experience**, **projects**, **education**, **resume**, or **contact details**!`,
+      suggestedQuestions: defaultSuggestions
+    };
   }
 }

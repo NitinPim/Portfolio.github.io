@@ -70,11 +70,11 @@ public class ChatService : IChatService
             };
         }
 
-        // 2. Google Gemini Generative AI for complex, custom, and general inquiries
+        // 2. Google Gemini Generative AI (only when a real API key is configured)
         var apiKey = _configuration["GeminiSettings:ApiKey"];
-        var model = _configuration["GeminiSettings:Model"] ?? "gemini-3.5-flash-lite";
+        var model = _configuration["GeminiSettings:Model"] ?? "gemini-2.5-flash";
 
-        if (!string.IsNullOrWhiteSpace(apiKey))
+        if (!string.IsNullOrWhiteSpace(apiKey) && !apiKey.StartsWith("YOUR_", StringComparison.OrdinalIgnoreCase))
         {
             var geminiReply = await CallGeminiApiAsync(apiKey, model, rawMsg, request.History);
             if (!string.IsNullOrWhiteSpace(geminiReply))
@@ -220,169 +220,139 @@ CRITICAL INSTRUCTIONS FOR ACCURACY:
         }
     }
 
+    private static string GetDynamicExperienceYears()
+    {
+        var now = DateTime.UtcNow;
+        var currentMonths = ((now.Year - 2026) * 12) + (now.Month - 7); // Jul 2026 -> Present
+        var totalMonths = 6 + 12 + Math.Max(1, currentMonths);          // Hesten (6m) + Thiinker (12m) + ThinkerSteps
+        return $"{Math.Round(totalMonths / 12.0, 1):0.#}+ yrs";
+    }
+
     private static string? GetInstantPortfolioReply(string rawMsg)
     {
         var userMsg = rawMsg.ToLowerInvariant();
+        var expYears = GetDynamicExperienceYears();
 
-        // Greetings
-        if (System.Text.RegularExpressions.Regex.IsMatch(userMsg, @"\b(hi|hello|hey|namaste|greetings|wassup|yo|good\s*(morning|afternoon|evening))\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
-        {
-            return "Hello there! 👋 I am Nitin Pimpalkar's portfolio assistant. I can answer questions about his software engineering background, C# & ASP.NET Core skills, work experience at ThinkerSteps Technologies & TheThiinker, projects, or education. What would you like to know?";
-        }
-        // Age / DOB / Personal details
-        if (userMsg.Contains("age") || userMsg.Contains("how old") || userMsg.Contains("dob") || userMsg.Contains("birth") || userMsg.Contains("born"))
-        {
-            return "Nitin Pimpalkar is a young and energetic software engineer who completed his **B.Tech in 2024** (approx. 22–23 years old). He is currently working as a **Junior Software Developer at ThinkerSteps Technologies Pvt. Ltd.** in Nagpur, India.";
-        }
-        // Education / College / Degree / University / School / BTech / Diploma / RTMNU / Priyadarshini / Study / Academic
-        if (userMsg.Contains("education") || userMsg.Contains("college") || userMsg.Contains("university") || userMsg.Contains("degree") || userMsg.Contains("btech") || userMsg.Contains("diploma") || userMsg.Contains("polytechnic") || userMsg.Contains("study") || userMsg.Contains("academic") || userMsg.Contains("rtmnu") || userMsg.Contains("priyadarshini"))
-        {
-            return "Nitin Pimpalkar's educational qualifications:\n\n" +
-                   "• **Bachelor of Technology (BTech)** in *Electronics and Telecommunication*:\n" +
-                   "  **Rashtrasant Tukadoji Maharaj Nagpur University (RTMNU)** / Priyadarshini College of Engineering Nagpur (Sep 2021 – Sep 2024)\n" +
-                   "  **Grade: A**\n\n" +
-                   "• **Diploma of Education** in *Electronics and Telecommunication*:\n" +
-                   "  **NIT Polytechnic Nagpur** (Jun 2019 – Aug 2021)\n" +
-                   "  **Grade: A+**";
-        }
-        // Who is Nitin / Introduction / Bio / About
-        if (userMsg.Contains("who is") || userMsg.Contains("about nitin") || userMsg.Contains("introduce") || userMsg.Contains("tell me about yourself") || userMsg.Contains("tell me about nitin") || userMsg.Contains("who are you"))
-        {
-            return "Nitin Pimpalkar is a Software Developer based in **Nagpur, Maharashtra, India**. He completed his **B.Tech in Electronics & Telecommunication (2024, Grade A)** and works as a **Junior Software Developer at ThinkerSteps Technologies Pvt. Ltd.**\n\n" +
-                   "He specializes in backend engineering with **C#, ASP.NET Core, Entity Framework Core, Microsoft SQL Server, RESTful APIs**, and builds modern frontend applications using **Angular**.";
-        }
-        // Skills / Tech stack / Technologies
-        if (userMsg.Contains("skill") || userMsg.Contains("tech") || userMsg.Contains("stack") || userMsg.Contains("language") || userMsg.Contains("framework") || userMsg.Contains("tools") || userMsg.Contains("knowledge"))
-        {
-            return "Nitin's technical skillset includes:\n\n" +
-                   "• **Backend & Languages**: C#, ASP.NET Core, .NET Framework, Entity Framework Core, RESTful APIs\n" +
-                   "• **Database**: Microsoft SQL Server, SQL queries, relational schema design & optimization\n" +
-                   "• **Frontend**: Angular 19, TypeScript, JavaScript, HTML5, CSS3, Bootstrap\n" +
-                   "• **Software Design & Practices**: Object-Oriented Programming (OOP), Clean Architecture, REST API Design\n" +
-                   "• **Tools & Version Control**: Git, GitHub, Visual Studio, VS Code, Postman, SQL Server Management Studio (SSMS)";
-        }
-        // Current / Present Job / Role / Company (e.g. "current job", "currnet job", "present company", "currently working", "abhi kaha kaam")
-        bool isCurrentQuery = userMsg.Contains("current") || userMsg.Contains("currnet") || userMsg.Contains("present") ||
-                              userMsg.Contains("now") || userMsg.Contains("abhi") || userMsg.Contains("latest") ||
-                              userMsg.Contains("today") || userMsg.Contains("working at");
+        // Greetings & Small Talk
+        if (System.Text.RegularExpressions.Regex.IsMatch(userMsg, @"\b(hi|hello|hey|namaste|greetings|wassup|yo|good\s*(morning|afternoon|evening))\b"))
+            return $"Hello! 👋 I am Nitin Pimpalkar's AI Assistant. Nitin is a Software Developer with **{expYears}** of experience in C#, ASP.NET Core, SQL Server, and Angular. Ask me anything about his skills, projects, current job, or resume!";
 
-        if (isCurrentQuery && (userMsg.Contains("job") || userMsg.Contains("work") || userMsg.Contains("company") || 
-                               userMsg.Contains("role") || userMsg.Contains("position") || userMsg.Contains("thinkersteps") || 
-                               userMsg.Contains("kaam") || userMsg.Contains("kaha") || userMsg.Contains("status") || userMsg.Contains("doing")))
+        if (userMsg.Contains("how are you") || userMsg.Contains("kaise ho") || userMsg.Contains("kya haal"))
+            return "I'm doing great, thanks for asking! 😊 Ready to share anything you'd like to know about **Nitin Pimpalkar's** projects, skills, or career journey.";
+
+        if (userMsg.Contains("thank") || userMsg.Contains("bye") || userMsg.Contains("shukriya"))
+            return "You're very welcome! Feel free to reach out to Nitin anytime at **nitinpimpalkar17@gmail.com** or **+91 8357093103**. Have a great day!";
+
+        // Age / DOB
+        if (userMsg.Contains("age") || userMsg.Contains("how old") || userMsg.Contains("dob") || userMsg.Contains("birth") || userMsg.Contains("born") || userMsg.Contains("umr"))
+            return "Nitin completed his **B.Tech in 2024** (approx. 23 years old) and works as a **Junior Software Developer at ThinkerSteps Technologies Pvt. Ltd.** in Nagpur.";
+
+        // Education
+        if (userMsg.Contains("education") || userMsg.Contains("college") || userMsg.Contains("university") || userMsg.Contains("degree") || userMsg.Contains("btech") || userMsg.Contains("diploma") || userMsg.Contains("polytechnic") || userMsg.Contains("study") || userMsg.Contains("academic") || userMsg.Contains("rtmnu") || userMsg.Contains("priyadarshini") || userMsg.Contains("hsc") || userMsg.Contains("ssc") || userMsg.Contains("10th") || userMsg.Contains("12th"))
         {
-            return "Nitin Pimpalkar is currently working as a **Junior Software Developer** at **ThinkerSteps Technologies Pvt. Ltd.** in Nagpur, India (Full-time, July 2026 – Present).\n\n" +
-                   "**Key Responsibilities:**\n" +
-                   "• Developing robust RESTful Web APIs with ASP.NET Core & C#.\n" +
-                   "• Optimizing Microsoft SQL Server database queries and Entity Framework Core mappings.\n" +
-                   "• Implementing clean software design patterns, OOP, and SOLID paradigms.";
+            return "Nitin Pimpalkar's verified education:\n\n" +
+                   "• **B.Tech / B.E. (Electronics & Telecommunication)** — *Priyadarshini College of Engineering, RTMNU Nagpur* (Jul 2021 – Jun 2024) • **Grade: A**\n" +
+                   "• **Polytechnic Diploma (E&TC)** — *NIT Polytechnic, Nagpur* (Jul 2019 – May 2021) • **Grade: A+**\n" +
+                   "• **HSC (12th Science)** — *Balaji Junior College, Butibori, Nagpur* (2017 – 2019)\n" +
+                   "• **SSC (10th)** — *Holy Cross English Medium High School, Nagpur* (2017)";
         }
 
-        // Previous / Past Job / Internship / TheThiinker (e.g. "previous job", "past experience", "internship", "thethiinker")
-        bool isPastQuery = userMsg.Contains("previous") || userMsg.Contains("past") || userMsg.Contains("earlier") ||
-                           userMsg.Contains("before") || userMsg.Contains("intern") || userMsg.Contains("trainee") ||
-                           userMsg.Contains("thethiinker") || userMsg.Contains("thiinker") || userMsg.Contains("pehle");
-
-        if (isPastQuery && (userMsg.Contains("job") || userMsg.Contains("work") || userMsg.Contains("company") || 
-                            userMsg.Contains("role") || userMsg.Contains("position") || userMsg.Contains("intern") || 
-                            userMsg.Contains("experience") || userMsg.Contains("thethiinker")))
+        // Who is Nitin / About
+        if (userMsg.Contains("who is") || userMsg.Contains("about nitin") || userMsg.Contains("introduce") || userMsg.Contains("yourself") || userMsg.Contains("who are you") || userMsg.Contains("kaun hai"))
         {
-            return "Prior to his current role, Nitin worked at **TheThiinker** in Nagpur, India:\n\n" +
-                   "1. **Trainee (Apprenticeship)** (Jul 2025 – Jun 2026, 1 yr):\n" +
-                   "   • Developed full-stack modules using .NET Framework, ASP.NET Core, and SQL Server.\n" +
-                   "   • Built responsive web interfaces with JavaScript, HTML5, CSS3, and Bootstrap.\n\n" +
-                   "2. **Dotnet Developer (Internship)** (Jan 2025 – Jun 2025, 6 mos):\n" +
-                   "   • Developed backend REST APIs and database operations in an agile team using Git/GitHub.";
+            return $"**Nitin Pimpalkar** is a Software Developer from **Nagpur, Maharashtra, India** with **{expYears}** of hands-on industry experience.\n\n" +
+                   "Currently a **Junior Software Developer at ThinkerSteps Technologies Pvt. Ltd.**, he builds scalable enterprise systems with **C#, ASP.NET Core, Entity Framework Core, SQL Server**, and **Angular**.";
         }
 
-        // All / Overall Work Experience / Career Timeline
-        if (userMsg.Contains("experience") || userMsg.Contains("career") || userMsg.Contains("all jobs") || 
-            userMsg.Contains("work history") || userMsg.Contains("job history") || userMsg.Contains("all companies") || 
-            userMsg.Contains("companies") || userMsg.Contains("roles") || userMsg.Contains("positions") || userMsg.Contains("job"))
+        // Current Job
+        bool isCurrent = userMsg.Contains("current") || userMsg.Contains("currnet") || userMsg.Contains("present") || userMsg.Contains("now") || userMsg.Contains("abhi") || userMsg.Contains("latest") || userMsg.Contains("working at");
+        if (isCurrent && (userMsg.Contains("job") || userMsg.Contains("work") || userMsg.Contains("company") || userMsg.Contains("role") || userMsg.Contains("position") || userMsg.Contains("thinkersteps") || userMsg.Contains("kaam") || userMsg.Contains("kaha") || userMsg.Contains("doing")))
         {
-            return "Nitin Pimpalkar's professional work experience:\n\n" +
-                   "1. **Junior Software Developer** — *ThinkerSteps Technologies Pvt. Ltd.* (Full-time, Jul 2026 – Present, Nagpur, India):\n" +
-                   "   • Developing robust RESTful Web APIs with ASP.NET Core & C#.\n" +
-                   "   • Optimizing SQL Server database queries and Entity Framework Core mappings.\n" +
-                   "   • Implementing clean software design patterns and OOP paradigms.\n\n" +
-                   "2. **.Net Developer Intern** — *Hesten Solution Pvt. Ltd.* (Apr 2024 – Oct 2024, Nagpur, India):\n" +
-                   "   • Built RESTful APIs with ASP.NET Core, optimizing Gold & Silver products data retrieval via SQL Server stored procedures (reduced query execution time by 40%).\n" +
-                   "   • Engineered a Product Review System with C#, ASP.NET MVC, SQL, and jQuery, increasing user engagement by 30%.\n" +
-                   "   • Developed responsive UI using HTML, CSS, and Bootstrap, and designed Nutraceutical Product Page.\n\n" +
-                   "3. **Trainee (Apprenticeship)** — *TheThiinker* (Jul 2025 – Jun 2026, 1 yr, Nagpur, India):\n" +
-                   "   • Developed full-stack modules using .NET Framework, ASP.NET Core, and SQL Server.\n" +
-                   "   • Created responsive web pages with JavaScript, HTML5, CSS3, and Bootstrap.";
+            return "Nitin is currently working as a **Junior Software Developer** at **ThinkerSteps Technologies Pvt. Ltd.** (Nagpur, Jul 2026 – Present):\n\n" +
+                   "• Developing enterprise Jewelry Management & ERP Systems using **ASP.NET Core & C#**\n" +
+                   "• Integrating third-party APIs (**Shopify, WooCommerce, OLocker**) for catalog & order sync\n" +
+                   "• Optimizing **SQL Server** stored procedures and managing **IIS** deployments.";
         }
-        // Projects / Portfolio / Code / GitHub / Repos
-        if (userMsg.Contains("project") || userMsg.Contains("built") || userMsg.Contains("github") || userMsg.Contains("portfolio") || userMsg.Contains("work sample"))
+
+        // Previous Job / Internships
+        bool isPast = userMsg.Contains("previous") || userMsg.Contains("past") || userMsg.Contains("earlier") || userMsg.Contains("before") || userMsg.Contains("intern") || userMsg.Contains("trainee") || userMsg.Contains("thiinker") || userMsg.Contains("hesten") || userMsg.Contains("pehle");
+        if (isPast)
         {
-            return "Here are Nitin Pimpalkar's authentic projects from his GitHub ([https://github.com/NitinPim](https://github.com/NitinPim)):\n\n" +
-                   "1. **.NET Core Enterprise Web API**: High-performance RESTful backend with C#, ASP.NET Core, EF Core, and SQL Server. [View Repository](https://github.com/NitinPim/Project.NetCoreWebApi)\n" +
-                   "2. **JobBoard Career Portal**: Responsive job portal for searching and applying for employment opportunities. [Live Demo](https://nitinpim.github.io/JobBoard.github.io/)\n" +
-                   "3. **Paytm Digital Wallet UI Clone**: Modern responsive fintech and wallet interface designed with Bootstrap 5. [Live Demo](https://nitinpim.github.io/PaytmClone.github.io/)\n" +
-                   "4. **Online Quiz Maker & Evaluator**: Dynamic interactive quiz generator with timer and automatic score tracking. [Live Demo](https://nitinpim.github.io/OnlineQuizMaker.github.io/)\n" +
-                   "5. **Food Express & Pizza Delivery**: Online ordering portal featuring cart management and responsive checkout. [Live Demo](https://nitinpim.github.io/PizzaDeliveryWebsite.github.io/)";
+            return "Nitin's prior experience before ThinkerSteps:\n\n" +
+                   "1. **Software Developer - Trainee** at **The Thiinker** (Jul 2025 – Jun 2026, 1 yr): Built .NET Framework / ASP.NET Core modules, EF migrations, and Bootstrap/JS UI.\n" +
+                   "2. **.NET Developer Intern** at **Hesten Solution Pvt. Ltd.** (Apr 2024 – Oct 2024): Built ASP.NET Core REST APIs (40% faster SQL queries) and a Product Review System in ASP.NET MVC.";
         }
-        // Phone / Mobile / Number / Call / WhatsApp
+
+        // Total Experience / Years / Career History
+        if (userMsg.Contains("experience") || userMsg.Contains("year") || userMsg.Contains("kitna") || userMsg.Contains("career") || userMsg.Contains("company") || userMsg.Contains("companies") || userMsg.Contains("job") || userMsg.Contains("role") || userMsg.Contains("work history"))
+        {
+            return $"Nitin has **{expYears}** of cumulative software development experience:\n\n" +
+                   "1. **Junior Software Developer** — *ThinkerSteps Technologies Pvt. Ltd.* (Jul 2026 – Present)\n" +
+                   "2. **Software Developer - Trainee** — *The Thiinker* (Jul 2025 – Jun 2026)\n" +
+                   "3. **.NET Developer Intern** — *Hesten Solution Pvt. Ltd.* (Apr 2024 – Oct 2024)";
+        }
+
+        // Resume / CV
+        if (userMsg.Contains("resume") || userMsg.Contains("cv") || userMsg.Contains("biodata") || userMsg.Contains("download"))
+            return "You can download Nitin's official Resume directly:\n\n📄 **[Download Nitin Pimpalkar Resume (PDF)](Nitin_Pimpalkar_Resume.pdf)**\n\nOr email **[nitinpimpalkar17@gmail.com](mailto:nitinpimpalkar17@gmail.com)**.";
+
+        // Projects
+        if (userMsg.Contains("project") || userMsg.Contains("built") || userMsg.Contains("github") || userMsg.Contains("portfolio") || userMsg.Contains("work") || userMsg.Contains("banaya"))
+        {
+            return "Nitin's key projects ([GitHub Profile](https://github.com/NitinPim)):\n\n" +
+                   "1. **Dynamic User Data Management**: ASP.NET MVC, C#, EF, LINQ, SQL Server (25% faster search).\n" +
+                   "2. **.NET Core Enterprise Web API**: Clean Architecture REST API with EF Core & Swagger — [View Repo](https://github.com/NitinPim/Project.NetCoreWebApi)\n" +
+                   "3. **JobBoard Career Portal**: [Live Demo](https://nitinpim.github.io/JobBoard.github.io/)\n" +
+                   "4. **Online Quiz Maker & Evaluator**: [Live Demo](https://nitinpim.github.io/OnlineQuizMaker.github.io/)\n" +
+                   "5. **Food Express & Pizza Delivery**: [Live Demo](https://nitinpim.github.io/PizzaDeliveryWebsite.github.io/)";
+        }
+
+        // Skills / Tech Stack
+        if (userMsg.Contains("skill") || userMsg.Contains("tech") || userMsg.Contains("stack") || userMsg.Contains("language") || userMsg.Contains("framework") || userMsg.Contains("tools") || userMsg.Contains("aata"))
+        {
+            return "Nitin's core technical stack:\n\n" +
+                   "• **Backend**: C#, ASP.NET Core, .NET 10, ASP.NET MVC, Entity Framework Core, LINQ, REST APIs\n" +
+                   "• **Database**: Microsoft SQL Server, T-SQL, Stored Procedures, Query Optimization\n" +
+                   "• **Frontend**: Angular 19, TypeScript, JavaScript, jQuery, HTML5, CSS3, Bootstrap 5\n" +
+                   "• **Architecture & Tools**: Clean Architecture, OOP, SOLID, Git/GitHub, IIS Server, SSMS, Postman";
+        }
+
+        // Backend / .NET / SQL / ERP
+        if (userMsg.Contains("c#") || userMsg.Contains(".net") || userMsg.Contains("dotnet") || userMsg.Contains("backend") || userMsg.Contains("sql") || userMsg.Contains("api") || userMsg.Contains("erp") || userMsg.Contains("shopify"))
+            return "Nitin specializes in **C#, ASP.NET Core, Entity Framework Core, and SQL Server** — building Clean Architecture REST APIs, optimizing stored procedures, and integrating e-commerce APIs like Shopify & WooCommerce.";
+
+        // Frontend / Angular
+        if (userMsg.Contains("angular") || userMsg.Contains("frontend") || userMsg.Contains("ui") || userMsg.Contains("javascript") || userMsg.Contains("css") || userMsg.Contains("html"))
+            return "On the frontend, Nitin builds responsive, fast interfaces using **Angular 19, TypeScript, JavaScript, jQuery, HTML5, CSS3, and Bootstrap 5**.";
+
+        // Phone / Contact / Location
         if (userMsg.Contains("phone") || userMsg.Contains("mobile") || userMsg.Contains("number") || userMsg.Contains("call") || userMsg.Contains("whatsapp"))
+            return "Call or WhatsApp Nitin at **[+91 8357093103](tel:+918357093103)** or email **[nitinpimpalkar17@gmail.com](mailto:nitinpimpalkar17@gmail.com)**.";
+
+        if (userMsg.Contains("address") || userMsg.Contains("location") || userMsg.Contains("where") || userMsg.Contains("city") || userMsg.Contains("butibori") || userMsg.Contains("nagpur") || userMsg.Contains("live") || userMsg.Contains("rehta"))
+            return "Nitin is based in **Butibori, Nagpur, Maharashtra, India (441108)** and is open to **On-site, Hybrid, and Remote** roles worldwide.";
+
+        if (userMsg.Contains("contact") || userMsg.Contains("email") || userMsg.Contains("mail") || userMsg.Contains("hire") || userMsg.Contains("reach") || userMsg.Contains("linkedin") || userMsg.Contains("social") || userMsg.Contains("remote") || userMsg.Contains("relocate"))
         {
-            return "Nitin Pimpalkar's direct phone / WhatsApp number is **[+91 8357093103](tel:+918357093103)**.\n\nYou can also reach him via email at **[nitinpimpalkar17@gmail.com](mailto:nitinpimpalkar17@gmail.com)** or through the website contact form.";
-        }
-        // Address / Location / Where do you live / City / Butibori
-        if (userMsg.Contains("address") || userMsg.Contains("location") || userMsg.Contains("where") || userMsg.Contains("city") || userMsg.Contains("butibori") || userMsg.Contains("stay") || userMsg.Contains("live") || userMsg.Contains("rehta"))
-        {
-            return "Nitin Pimpalkar is located at:\n\n**Butibori, Nagpur, Maharashtra, India - 441108**\n\nHe is also fully available for **Remote software engineering opportunities Worldwide**!";
-        }
-        // Contact / Email / Hire / Reach / Social Profiles
-        if (userMsg.Contains("contact") || userMsg.Contains("email") || userMsg.Contains("mail") || userMsg.Contains("hire") || userMsg.Contains("reach") || userMsg.Contains("linkedin") || userMsg.Contains("social") || userMsg.Contains("instagram") || userMsg.Contains("twitter"))
-        {
-            return "Here is how you can get in touch with Nitin Pimpalkar:\n\n" +
+            return "Get in touch with Nitin Pimpalkar:\n\n" +
                    "• **Phone / WhatsApp**: [+91 8357093103](tel:+918357093103)\n" +
                    "• **Email**: [nitinpimpalkar17@gmail.com](mailto:nitinpimpalkar17@gmail.com)\n" +
-                   "• **Location**: Butibori, Nagpur, Maharashtra, India - 441108\n" +
-                   "• **GitHub**: [https://github.com/NitinPim](https://github.com/NitinPim)\n" +
-                   "• **LinkedIn**: [Nitin Pimpalkar on LinkedIn](https://www.linkedin.com/in/nitin-pimpalkar-45a401220/)\n" +
-                   "• **Instagram**: [@nitin._.30](https://www.instagram.com/nitin._.30/)\n" +
-                   "• **Twitter / X**: [@Nitinpimpalkar6](https://twitter.com/Nitinpimpalkar6)\n" +
-                   "• **Message Directly**: Use the Contact Form on this website — your message is dispatched immediately via SMTP email!";
+                   "• **LinkedIn**: [linkedin.com/in/nitin-pimpalkar-45a401220](https://www.linkedin.com/in/nitin-pimpalkar-45a401220/)\n" +
+                   "• **GitHub**: [github.com/NitinPim](https://github.com/NitinPim)";
         }
-        // Resume / CV
-        if (userMsg.Contains("resume") || userMsg.Contains("cv") || userMsg.Contains("biodata"))
-        {
-            return "You can download Nitin Pimpalkar's official Resume directly here:\n\n" +
-                   "📄 **[Download Nitin Pimpalkar Resume (PDF)](Nitin_Pimpalkar_Resume.pdf)**\n\n" +
-                   "You can also reach him directly via email at **[nitinpimpalkar17@gmail.com](mailto:nitinpimpalkar17@gmail.com)** or call/WhatsApp at **[+91 8357093103](tel:+918357093103)**.";
-        }
-        // C# / .NET / Backend specifics
-        if (userMsg.Contains("c#") || userMsg.Contains(".net") || userMsg.Contains("dotnet") || userMsg.Contains("backend") || userMsg.Contains("sql") || userMsg.Contains("entity framework") || userMsg.Contains("api"))
-        {
-            return "Nitin has deep hands-on expertise in backend engineering:\n\n" +
-                   "• Building high-throughput RESTful Web APIs with **ASP.NET Core & C#**\n" +
-                   "• Advanced object-relational mapping using **Entity Framework Core**\n" +
-                   "• Database schema design, querying, and optimization in **Microsoft SQL Server**\n" +
-                   "• Strict adherence to Clean Architecture, OOP, and SOLID design principles.";
-        }
-        // Angular / Frontend specifics
-        if (userMsg.Contains("angular") || userMsg.Contains("frontend") || userMsg.Contains("ui") || userMsg.Contains("javascript") || userMsg.Contains("css") || userMsg.Contains("html"))
-        {
-            return "On the frontend, Nitin builds responsive, modern web interfaces using **Angular 19**, TypeScript, JavaScript, CSS3, and Bootstrap, with seamless integration to backend REST APIs.";
-        }
-        // Why hire / Strengths
-        if (userMsg.Contains("why hire") || userMsg.Contains("strength") || userMsg.Contains("advantage") || userMsg.Contains("qualit"))
-        {
-            return "Why hire Nitin Pimpalkar:\n\n" +
-                   "1. **Strong Technical Foundation**: B.Tech'24 graduate with Grade A in engineering, skilled in C#, ASP.NET Core, and SQL Server.\n" +
-                   "2. **Real Production Experience**: Proven industry experience at ThinkerSteps Technologies and TheThiinker.\n" +
-                   "3. **Clean Code & OOP Mastery**: Committed to writing clean, maintainable, and scalable enterprise code.\n" +
-                   "4. **Reliable & Fast Learner**: Adaptable across full-stack requirements, agile workflows, and eager to deliver impactful results.";
-        }
+
+        if (userMsg.Contains("why hire") || userMsg.Contains("strength") || userMsg.Contains("advantage"))
+            return $"Why hire Nitin? **{expYears}** real production experience in C#/ASP.NET Core & SQL Server, Clean OOP Architecture habits, and full-stack Angular delivery.";
 
         return null;
     }
 
     private static string GetDefaultFallbackReply(string rawMsg)
     {
-        return $"Regarding your inquiry: \"{rawMsg}\":\n\n" +
-               "Nitin Pimpalkar is a Software Developer based in Nagpur, India (B.Tech '24 graduate). He is currently working as a **Junior Software Developer at ThinkerSteps Technologies Pvt. Ltd.** specializing in C#, ASP.NET Core, and SQL Server.\n\n" +
-               "Feel free to ask about his **skills**, **projects**, **work experience**, **education**, or **contact info**!";
+        return $"I couldn't find an exact match for **\"{rawMsg}\"**, as I'm specialized in Nitin Pimpalkar's portfolio.\n\n" +
+               "Try asking specifically about:\n" +
+               "• **Current Job** (ThinkerSteps) or **Total Experience**\n" +
+               "• **Skills** (C#, .NET 10, SQL Server, Angular)\n" +
+               "• **Projects**, **Education**, **Resume PDF**, or **Contact Info**!";
     }
 }

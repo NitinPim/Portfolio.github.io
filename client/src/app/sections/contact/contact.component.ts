@@ -236,7 +236,8 @@ import { ContactRequest } from '../../models/portfolio.models';
     .channel-item {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
+      min-width: 0;
     }
     .channel-icon {
       width: 44px;
@@ -271,6 +272,7 @@ import { ContactRequest } from '../../models/portfolio.models';
       font-size: 0.95rem;
       color: var(--text-primary);
       font-weight: 500;
+      overflow-wrap: anywhere;
     }
     .channel-val:hover {
       color: var(--accent-indigo);
@@ -368,10 +370,16 @@ import { ContactRequest } from '../../models/portfolio.models';
       cursor: not-allowed;
       transform: none !important;
     }
-    @media (max-width: 860px) {
-      .contact-grid {
-        grid-template-columns: 1fr;
-      }
+    @media (max-width: 960px) {
+      .contact-section { padding: 72px 0; }
+      .contact-grid { grid-template-columns: 1fr; gap: 24px; }
+    }
+    @media (max-width: 640px) {
+      .contact-section { padding: 56px 0; }
+      .contact-info, .contact-form-card { padding: 20px; }
+      .info-title { font-size: 1.25rem; }
+      .channel-val { font-size: 0.88rem; }
+      .form-input { font-size: 16px; }
     }
   `]
 })

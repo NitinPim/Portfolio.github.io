@@ -338,19 +338,19 @@ import { Experience, Education } from '../../models/portfolio.models';
       border-radius: var(--radius-sm);
       color: #94a3b8;
     }
+    @media (max-width: 960px) {
+      .experience-section { padding: 72px 0; }
+    }
     @media (max-width: 640px) {
-      .timeline-container {
-        padding-left: 28px;
-      }
-      .timeline-node {
-        left: -28px;
-      }
-      .card-header-row {
-        flex-direction: column;
-      }
-      .track-toggle-wrap {
-        flex-direction: column;
-      }
+      .experience-section { padding: 56px 0; }
+      .timeline-container { padding-left: 24px; }
+      .timeline-node { left: -24px; }
+      .timeline-card { padding: 20px; }
+      .role-title { font-size: 1.15rem; }
+      .company-sub, .exp-tech-row { flex-wrap: wrap; gap: 4px 8px; }
+      .card-header-row { flex-direction: column; }
+      .track-toggle-wrap { flex-direction: column; margin-bottom: 32px; }
+      .track-tab-btn { width: 100%; justify-content: center; padding: 10px 16px; }
     }
   `]
 })

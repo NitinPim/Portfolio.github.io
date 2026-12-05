@@ -54,8 +54,8 @@ import { Testimonial } from '../../models/portfolio.models';
     }
     .testimonials-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-      gap: 28px;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      gap: 24px;
     }
     .testimonial-card {
       padding: 32px;
@@ -109,10 +109,13 @@ import { Testimonial } from '../../models/portfolio.models';
       font-size: 0.82rem;
       color: var(--text-muted);
     }
+    @media (max-width: 960px) {
+      .testimonials-section { padding: 72px 0; }
+    }
     @media (max-width: 640px) {
-      .testimonials-grid {
-        grid-template-columns: 1fr;
-      }
+      .testimonials-section { padding: 56px 0; }
+      .testimonials-grid { grid-template-columns: 1fr; gap: 18px; }
+      .testimonial-card { padding: 22px; }
     }
   `]
 })

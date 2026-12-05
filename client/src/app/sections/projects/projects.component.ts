@@ -137,8 +137,8 @@ import { Project } from '../../models/portfolio.models';
     }
     .projects-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(540px, 1fr));
-      gap: 30px;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+      gap: 24px;
     }
     .project-card {
       position: relative;
@@ -272,10 +272,16 @@ import { Project } from '../../models/portfolio.models';
       color: #ffffff;
       border-color: transparent;
     }
-    @media (max-width: 768px) {
-      .projects-grid {
-        grid-template-columns: 1fr;
-      }
+    @media (max-width: 960px) {
+      .projects-section { padding: 72px 0; }
+    }
+    @media (max-width: 640px) {
+      .projects-section { padding: 56px 0; }
+      .projects-grid { grid-template-columns: 1fr; gap: 18px; }
+      .card-body { padding: 20px; }
+      .project-title { font-size: 1.22rem; }
+      .project-actions { flex-wrap: wrap; }
+      .project-link-btn { flex: 1; justify-content: center; }
     }
   `]
 })

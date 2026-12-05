@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Canvas3dComponent } from '../../components/canvas-3d/canvas-3d.component';
+import { PortfolioService } from '../../services/portfolio.service';
 
 @Component({
   selector: 'app-hero',
@@ -71,7 +72,7 @@ import { Canvas3dComponent } from '../../components/canvas-3d/canvas-3d.componen
             </div>
             <div class="metric-divider"></div>
             <div class="metric-item">
-              <div class="metric-number">1.5+ Yrs</div>
+              <div class="metric-number">{{ experienceYears }}</div>
               <div class="metric-label">Dev Experience</div>
             </div>
             <div class="metric-divider"></div>
@@ -253,9 +254,14 @@ import { Canvas3dComponent } from '../../components/canvas-3d/canvas-3d.componen
       box-shadow: 0 0 6px var(--accent-cyan);
     }
     @media (max-width: 980px) {
+      .hero-section {
+        min-height: auto;
+        padding: 108px 0 64px 0;
+      }
       .hero-container {
         grid-template-columns: 1fr;
         text-align: center;
+        gap: 36px;
       }
       .hero-content {
         align-items: center;
@@ -263,19 +269,73 @@ import { Canvas3dComponent } from '../../components/canvas-3d/canvas-3d.componen
       .hero-description {
         margin: 0 auto;
       }
-      .hero-stack-chips {
-        justify-content: center;
-      }
-      .hero-cta-group {
-        justify-content: center;
-      }
-      .hero-metrics {
+      .hero-stack-chips, .hero-cta-group, .hero-metrics {
         justify-content: center;
       }
       .canvas-card {
-        height: 420px;
+        height: 400px;
+      }
+    }
+    @media (max-width: 640px) {
+      .hero-section {
+        padding: 96px 0 48px 0;
+      }
+      .hero-status-badge {
+        font-size: 0.72rem;
+        padding: 5px 12px;
+        max-width: 100%;
+      }
+      .hero-title {
+        font-size: clamp(1.95rem, 8vw, 2.5rem);
+      }
+      .hero-description {
+        font-size: 0.98rem;
+      }
+      .hero-cta-group {
+        flex-direction: column;
+        width: 100%;
+        gap: 12px;
+      }
+      .hero-cta-group > a {
+        width: 100%;
+        justify-content: center;
+      }
+      .hero-metrics {
+        gap: 16px;
+        flex-wrap: wrap;
+        width: 100%;
+      }
+      .metric-number {
+        font-size: 1.45rem;
+      }
+      .metric-divider {
+        height: 28px;
+      }
+      .canvas-card {
+        height: 300px;
+      }
+      .canvas-tag {
+        font-size: 0.65rem;
+        padding: 4px 10px;
+      }
+    }
+    @media (max-width: 420px) {
+      .metric-divider {
+        display: none;
+      }
+      .hero-metrics {
+        justify-content: space-around;
       }
     }
   `]
 })
-export class HeroComponent {}
+export class HeroComponent implements OnInit {
+  private portfolioService = inject(PortfolioService);
+  experienceYears = this.portfolioService.getExperienceYears();
+
+  ngOnInit(): void {
+    this.portfolioService.getPortfolioData().subscribe(data => {
+      this.experienceYears = this.portfolioService.getExperienceYears(data.experiences);
+    });
+  }
+}

@@ -20,7 +20,7 @@ import * as THREE from 'three';
     .canvas-wrapper {
       width: 100%;
       height: 100%;
-      min-height: 480px;
+      min-height: 280px;
       position: relative;
       display: flex;
       align-items: center;
@@ -221,8 +221,8 @@ export class Canvas3dComponent implements AfterViewInit, OnDestroy {
   onResize(): void {
     if (!this.containerRef || !this.renderer || !this.camera) return;
     const container = this.containerRef.nativeElement;
-    const width = container.clientWidth;
-    const height = container.clientHeight;
+    const width = container.clientWidth || 300;
+    const height = container.clientHeight || 300;
 
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
