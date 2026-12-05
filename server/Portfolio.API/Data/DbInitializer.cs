@@ -28,8 +28,14 @@ public static class DbInitializer
         END
         ");
 
-        if (!context.Experiences.Any())
+        if (!context.Experiences.Any() || context.Experiences.Any(e => e.Company.Contains("TheThiinker") || e.Period.Contains("Jan 2025")))
         {
+            var oldExp = context.Experiences.ToList();
+            if (oldExp.Any())
+            {
+                context.Experiences.RemoveRange(oldExp);
+                context.SaveChanges();
+            }
             var experiences = new List<Experience>
             {
                 new Experience
@@ -45,7 +51,7 @@ public static class DbInitializer
                 },
                 new Experience
                 {
-                    Role = "Software Developer - Trainee",
+                    Role = "Software Developer Trainee",
                     Company = "The Thiinker",
                     Location = "Nagpur, Maharashtra, India • On-site",
                     Period = "Jul 2025 - Jun 2026",
@@ -56,6 +62,17 @@ public static class DbInitializer
                 },
                 new Experience
                 {
+                    Role = "Software Developer Intern",
+                    Company = "The Thiinker",
+                    Location = "Nagpur, Maharashtra, India • On-site",
+                    Period = "Dec 2024 - Jun 2025",
+                    Description = "Developed enterprise ERP modules including Jewellery Management System (JMS) ERP and the Miniz Video Platform streaming APIs.",
+                    Highlights = "Developed JMS ERP managing inventory, sales, purchases, stock tracking, invoicing, and financial reporting|Built high-performance .NET Core RESTful APIs for Miniz Video Platform upload, storage, and streaming",
+                    TechStack = "C#, .NET Core, ASP.NET Core, Microsoft SQL Server, REST APIs, ERP Systems",
+                    Order = 3
+                },
+                new Experience
+                {
                     Role = ".NET Developer Intern",
                     Company = "Hesten Solution Pvt. Ltd.",
                     Location = "Nagpur, Maharashtra, India",
@@ -63,7 +80,7 @@ public static class DbInitializer
                     Description = "Engineered robust backend and frontend web modules with C#, ASP.NET Core, ASP.NET MVC, and Microsoft SQL Server.",
                     Highlights = "Built RESTful APIs with ASP.NET Core, reducing query execution time by 40% via SQL Server stored procedures|Engineered Product Review System with C#, ASP.NET MVC, SQL, and jQuery|Developed responsive product UI using HTML, CSS, and Bootstrap",
                     TechStack = "C#, ASP.NET Core, ASP.NET MVC, Microsoft SQL Server, Stored Procedures, Entity Framework, jQuery, Bootstrap",
-                    Order = 3
+                    Order = 4
                 }
             };
             context.Experiences.AddRange(experiences);

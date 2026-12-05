@@ -223,8 +223,8 @@ CRITICAL INSTRUCTIONS FOR ACCURACY:
     private static string GetDynamicExperienceYears()
     {
         var now = DateTime.UtcNow;
-        var currentMonths = ((now.Year - 2026) * 12) + (now.Month - 7); // Jul 2026 -> Present
-        var totalMonths = 6 + 12 + Math.Max(1, currentMonths);          // Hesten (6m) + Thiinker (12m) + ThinkerSteps
+        var employeeMonths = Math.Max(1, ((now.Year - 2026) * 12) + (now.Month - 7) + 1); // Jul 2026 -> Present
+        var totalMonths = 12 + employeeMonths; // 1 yr Trainee (Jul 2025 - Jun 2026) + Employee (Jul 2026 - Present)
         return $"{Math.Round(totalMonths / 12.0, 1):0.#}+ yrs";
     }
 
@@ -279,17 +279,19 @@ CRITICAL INSTRUCTIONS FOR ACCURACY:
         if (isPast)
         {
             return "Nitin's prior experience before ThinkerSteps:\n\n" +
-                   "1. **Software Developer - Trainee** at **The Thiinker** (Jul 2025 – Jun 2026, 1 yr): Built .NET Framework / ASP.NET Core modules, EF migrations, and Bootstrap/JS UI.\n" +
-                   "2. **.NET Developer Intern** at **Hesten Solution Pvt. Ltd.** (Apr 2024 – Oct 2024): Built ASP.NET Core REST APIs (40% faster SQL queries) and a Product Review System in ASP.NET MVC.";
+                   "1. **Software Developer Trainee** at **The Thiinker** (Jul 2025 – Jun 2026, 1 yr): Built .NET Framework / ASP.NET Core modules, EF migrations, and Bootstrap/JS UI.\n" +
+                   "2. **Software Developer Intern** at **The Thiinker** (Dec 2024 – Jun 2025): Built JMS ERP and Miniz Video Platform APIs.\n" +
+                   "3. **.NET Developer Intern** at **Hesten Solution Pvt. Ltd.** (Apr 2024 – Oct 2024): Built ASP.NET Core REST APIs (40% faster SQL queries) and a Product Review System in ASP.NET MVC.";
         }
 
         // Total Experience / Years / Career History
         if (userMsg.Contains("experience") || userMsg.Contains("year") || userMsg.Contains("kitna") || userMsg.Contains("career") || userMsg.Contains("company") || userMsg.Contains("companies") || userMsg.Contains("job") || userMsg.Contains("role") || userMsg.Contains("work history"))
         {
-            return $"Nitin has **{expYears}** of cumulative software development experience:\n\n" +
-                   "1. **Junior Software Developer** — *ThinkerSteps Technologies Pvt. Ltd.* (Jul 2026 – Present)\n" +
-                   "2. **Software Developer - Trainee** — *The Thiinker* (Jul 2025 – Jun 2026)\n" +
-                   "3. **.NET Developer Intern** — *Hesten Solution Pvt. Ltd.* (Apr 2024 – Oct 2024)";
+            return $"Nitin has **{expYears}** of professional experience (1 yr Trainee + Full-time Employee since Jul 2026):\n\n" +
+                   "1. **Junior Software Developer (Full-time)** — *ThinkerSteps Technologies Pvt. Ltd.* (Jul 2026 – Present)\n" +
+                   "2. **Software Developer Trainee** — *The Thiinker* (Jul 2025 – Jun 2026, 1 yr)\n" +
+                   "3. **Software Developer Intern** — *The Thiinker* (Dec 2024 – Jun 2025)\n" +
+                   "4. **.NET Developer Intern** — *Hesten Solution Pvt. Ltd.* (Apr 2024 – Oct 2024)";
         }
 
         // Resume / CV

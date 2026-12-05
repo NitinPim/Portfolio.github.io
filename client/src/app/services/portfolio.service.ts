@@ -117,36 +117,47 @@ export class PortfolioService {
     experiences: [
       {
         id: 1,
-        role: '.Net Developer Intern',
-        company: 'Hesten Solution Pvt. Ltd.',
-        location: 'Nagpur, Maharashtra, India',
-        period: 'Apr 2024 - Oct 2024',
-        description: 'Engineered robust backend and frontend web modules with C#, ASP.NET Core, ASP.NET MVC, and Microsoft SQL Server.',
-        highlights: 'Developed responsive UI using HTML, CSS, and Bootstrap, enhancing user experience and accessibility|Engineered a Product Review System with C#, ASP.NET MVC, SQL, and jQuery, increasing user engagement by 30%|Designed a Nutraceutical Product Page, ensuring accurate product information and seamless usability|Built RESTful APIs with ASP.NET Core, optimizing data retrieval for Gold & Silver products via SQL Server stored procedures, reducing query execution time by 40%',
-        techStack: 'C#, ASP.NET Core, ASP.NET MVC, Microsoft SQL Server, Stored Procedures, Entity Framework, jQuery, Bootstrap',
+        role: 'Junior Software Developer (Full-time)',
+        company: 'ThinkerSteps Technologies Pvt. Ltd.',
+        location: 'Nagpur, Maharashtra, India • On-site',
+        period: 'Jul 2026 - Present',
+        description: 'Engineering scalable enterprise Jewelry Management & ERP Systems using ASP.NET Core, C#, and Microsoft SQL Server. Designing relational schemas, stored procedures, and third-party e-commerce integrations.',
+        highlights: 'Engineering enterprise RESTful Web APIs with ASP.NET Core, C#, and Entity Framework Core|Integrating e-commerce APIs including Shopify, WooCommerce, and OLocker for catalog and order sync|Optimizing SQL Server stored procedures for metal rate fluctuations, stock auditing, and reporting|Implementing Clean Architecture, dependency injection, and IIS Server deployments',
+        techStack: 'C#, ASP.NET Core, SQL Server, Entity Framework Core, REST APIs, Shopify API, WooCommerce, Git, IIS',
         order: 1
       },
       {
         id: 2,
-        role: 'Junior Software Developer',
-        company: 'ThinkerSteps Technologies Pvt. Ltd.',
+        role: 'Software Developer Trainee',
+        company: 'The Thiinker',
         location: 'Nagpur, Maharashtra, India • On-site',
-        period: 'Jul 2026 - Present',
-        description: 'Developing and scaling enterprise Jewelry Management & ERP Systems with ASP.NET Core, C#, and SQL Server. Engineering multi-branch retail inventory, automated billing, and third-party e-commerce API integrations with Shopify, WooCommerce, and OLocker.',
-        highlights: 'Developing enterprise Jewelry Management & ERP Systems using ASP.NET Core and C#|Integrating third-party e-commerce APIs including Shopify, WooCommerce, and OLocker for catalog and order sync|Optimizing SQL Server stored procedures for live metal rate fluctuations, stock auditing, and EF Core mappings|Configuring and managing IIS Server deployments',
-        techStack: 'C#, ASP.NET Core, SQL Server, Entity Framework Core, REST APIs, Shopify API, WooCommerce, OLocker, Git, IIS Server',
+        period: 'Jul 2025 - Jun 2026',
+        description: 'Completed 1 year full-stack training & production development on .NET web applications, database schema design, and responsive frontend modules.',
+        highlights: 'Engineered full-stack modules using .NET Framework, ASP.NET Core, and Microsoft SQL Server|Implemented database migrations and relationship mappings with Entity Framework|Built responsive user interfaces with JavaScript, HTML5, CSS3, and Bootstrap',
+        techStack: 'ASP.NET, .NET Core, SQL Server, Entity Framework, JavaScript, HTML5/CSS3, Bootstrap, IIS',
         order: 2
       },
       {
         id: 3,
-        role: 'Software Developer - Trainee',
+        role: 'Software Developer Intern',
         company: 'The Thiinker',
         location: 'Nagpur, Maharashtra, India • On-site',
-        period: 'Jul 2025 - Jun 2026 (1 yr)',
-        description: 'Worked on full-stack .NET web applications, database schema designs, and frontend integration using modern web standards and object-oriented programming.',
-        highlights: 'Engineered core backend modules using .NET Framework and ASP.NET Core|Implemented database migrations and relationship mappings with Entity Framework|Developed dynamic web UI interfaces using JavaScript, CSS3, and Bootstrap',
-        techStack: 'ASP.NET, .NET Core, SQL Server, Entity Framework, JavaScript, HTML5/CSS3, Bootstrap, IIS',
+        period: 'Dec 2024 - Jun 2025',
+        description: 'Built core backend and ERP solutions including Jewellery Management System (JMS) ERP and the Miniz high-throughput video streaming backend.',
+        highlights: 'Developed JMS ERP managing inventory, sales, purchases, stock tracking, invoicing, and financial reporting|Built high-performance .NET Core RESTful APIs for Miniz Video Platform upload, storage, and streaming|Ensured high scalability using efficient API architecture and SQL Server query optimization',
+        techStack: 'C#, .NET Core, ASP.NET Core, Microsoft SQL Server, REST APIs, ERP Architecture',
         order: 3
+      },
+      {
+        id: 4,
+        role: '.NET Developer Intern',
+        company: 'Hesten Solution Pvt. Ltd.',
+        location: 'Nagpur, Maharashtra, India',
+        period: 'Apr 2024 - Oct 2024',
+        description: 'Engineered backend and frontend web modules with C#, ASP.NET Core, ASP.NET MVC, and Microsoft SQL Server.',
+        highlights: 'Built RESTful APIs with ASP.NET Core, reducing query execution time by 40% via SQL Server stored procedures|Engineered a Product Review System with C#, ASP.NET MVC, SQL, and jQuery, boosting user engagement by 30%|Developed responsive UI and Nutraceutical Product Page using HTML, CSS, and Bootstrap',
+        techStack: 'C#, ASP.NET Core, ASP.NET MVC, Microsoft SQL Server, Stored Procedures, Entity Framework, jQuery, Bootstrap',
+        order: 4
       }
     ],
     educations: [
@@ -229,15 +240,17 @@ export class PortfolioService {
       const match = str.trim().match(/([a-z]{3})\s+(\d{4})/i);
       return match ? new Date(+match[2], mMap[match[1].toLowerCase()] ?? 0, 1) : null;
     };
-    const totalMonths = (experiences?.length ? experiences : this.defaultData.experiences).reduce((sum, exp) => {
+    const list = (experiences?.length ? experiences : this.defaultData.experiences)
+      .filter(e => !/intern/i.test(e.role)); // Trainee (1 yr: Jul 2025-Jun 2026) + Employee (Jul 2026-Present)
+    const totalMonths = list.reduce((sum, exp) => {
       const [sStr, eStr] = exp.period.split('-');
       const s = sStr ? parseDate(sStr) : null;
       const e = eStr ? parseDate(eStr) : null;
       if (!s || !e) return sum;
-      const months = (e.getFullYear() - s.getFullYear()) * 12 + (e.getMonth() - s.getMonth()) + (/present/i.test(eStr) ? 0 : 1);
+      const months = (e.getFullYear() - s.getFullYear()) * 12 + (e.getMonth() - s.getMonth()) + 1;
       return sum + Math.max(1, months);
     }, 0);
-    const yrs = Math.floor((totalMonths / 12) * 10) / 10;
+    const yrs = Math.round((totalMonths / 12) * 10) / 10;
     return `${yrs % 1 === 0 ? yrs.toFixed(0) : yrs}+ Yrs`;
   }
 
@@ -307,9 +320,9 @@ export class PortfolioService {
       [/((current|currnet|present|now|abhi|latest).*(job|work|company|role|position|kaam|kaha|doing)|thinkersteps)/i,
         "Nitin is currently a **Junior Software Developer** at **ThinkerSteps Technologies Pvt. Ltd.** (Nagpur, Jul 2026 – Present):\n• Developing enterprise Jewelry Management & ERP Systems in **ASP.NET Core & C#**\n• Integrating **Shopify, WooCommerce & OLocker** e-commerce APIs\n• Optimizing **SQL Server** stored procedures & managing **IIS** deployments."],
       [/(previous|past|earlier|before|intern|trainee|thiinker|hesten|pehle)/i,
-        "Prior experience:\n1. **Software Developer - Trainee** — *The Thiinker* (Jul 2025 – Jun 2026): Full-stack .NET, EF, JS/Bootstrap.\n2. **.NET Developer Intern** — *Hesten Solution Pvt. Ltd.* (Apr 2024 – Oct 2024): ASP.NET Core REST APIs (40% faster queries) & Product Review System."],
+        "Prior experience:\n1. **Software Developer Trainee** — *The Thiinker* (Jul 2025 – Jun 2026, 1 yr): Full-stack .NET, EF, JS/Bootstrap.\n2. **Software Developer Intern** — *The Thiinker* (Dec 2024 – Jun 2025): JMS ERP & Miniz Video Platform.\n3. **.NET Developer Intern** — *Hesten Solution Pvt. Ltd.* (Apr 2024 – Oct 2024): ASP.NET Core REST APIs (40% faster queries) & Product Review System."],
       [/(experience|year|kitna|career|company|companies|job|role|work history)/i,
-        `Nitin has **${expYrs}** of industry experience:\n1. **Junior Software Developer** — *ThinkerSteps Technologies* (Jul 2026 – Present)\n2. **Software Developer - Trainee** — *The Thiinker* (Jul 2025 – Jun 2026)\n3. **.NET Developer Intern** — *Hesten Solution Pvt. Ltd.* (Apr 2024 – Oct 2024)`],
+        `Nitin has **${expYrs}** of industry experience (1 yr Trainee + Full-time Employee since Jul 2026):\n1. **Junior Software Developer (Full-time)** — *ThinkerSteps Technologies* (Jul 2026 – Present)\n2. **Software Developer Trainee** — *The Thiinker* (Jul 2025 – Jun 2026)\n3. **Software Developer Intern** — *The Thiinker* (Dec 2024 – Jun 2025)\n4. **.NET Developer Intern** — *Hesten Solution Pvt. Ltd.* (Apr 2024 – Oct 2024)`],
       [/(project|built|github|portfolio|work|banaya)/i,
         "Key Projects ([github.com/NitinPim](https://github.com/NitinPim)):\n1. **Dynamic User Data Management** (ASP.NET MVC, C#, EF, SQL Server)\n2. **.NET Core Enterprise Web API** ([Repo](https://github.com/NitinPim/Project.NetCoreWebApi))\n3. **Online Quiz Maker** ([Live](https://nitinpim.github.io/OnlineQuizMaker.github.io/))\n4. **JobBoard Career Portal** ([Live](https://nitinpim.github.io/JobBoard.github.io/))\n5. **Food Express & Pizza Delivery** ([Live](https://nitinpim.github.io/PizzaDeliveryWebsite.github.io/))"],
       [/(skill|tech|stack|language|framework|tools|aata)/i,
